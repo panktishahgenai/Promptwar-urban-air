@@ -10,6 +10,8 @@ Challenge: _Urban Air Quality Assistant_, a GenAI assistant for severe winter sm
 **Live app:** https://panktishahgenai.github.io/Promptwar-urban-air/ (GitHub Pages; static, so the AI summary
 is off there and the rule-based plan is shown. Run it with a server and a Gemini key for the summary.)
 
+**Demo video:** https://drive.google.com/file/d/1_giLrXXWCzC4U-I7pEh7AjD8_34ezzl1/view?usp=sharing
+
 ## Architecture
 
 ```
