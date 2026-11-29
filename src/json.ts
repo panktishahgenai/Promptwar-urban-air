@@ -1,6 +1,6 @@
 /** Safe readers for untyped JSON, so callers never need type assertions. */
 
-/** True for any non-null object, which is enough to read named fields from. */
+/** Narrows `unknown` JSON to an object so its fields can be read safely. */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }

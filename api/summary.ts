@@ -1,21 +1,22 @@
 /** POST /api/summary: rate-limits, validates the body, then asks Gemini for a short summary. */
 
 import { createCache } from '../src/cache';
+import {
+  CACHE_ENTRIES,
+  CACHE_TTL_MS,
+  MAX_BODY_CHARS,
+  MAX_REQUESTS_PER_MINUTE,
+  ONE_MINUTE_MS,
+} from '../src/config';
 import { createRateLimiter } from '../src/limiter';
 import { summarize } from '../src/summary';
 import type { PlanInput } from '../src/types';
 import { validateInput } from '../src/validate';
 
-const MAX_BODY_CHARS = 2000;
-const MAX_REQUESTS_PER_MINUTE = 10;
-const ONE_MINUTE_MS = 60_000;
-const CACHE_ENTRIES = 200;
-const CACHE_TTL_MS = 10 * ONE_MINUTE_MS;
-
 const allowRequest = createRateLimiter(MAX_REQUESTS_PER_MINUTE, ONE_MINUTE_MS);
 const summaries = createCache<string>(CACHE_ENTRIES, CACHE_TTL_MS);
 
-/** A JSON response that browsers and proxies must not store. */
+/** No-store because answers depend on the caller's input and must not be shared. */
 function json(body: unknown, status: number): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }

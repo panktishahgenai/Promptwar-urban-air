@@ -1,7 +1,7 @@
 # Efficiency
 
-- **No runtime dependencies.** The production bundle, including both languages, is 12.1 kB of
-  JS (5.0 kB gzipped), 1.1 kB of CSS (0.6 kB gzipped) and a 2.5 kB page (measured by
+- **No runtime dependencies.** The production bundle, including both languages, is 12.4 kB of
+  JS (5.1 kB gzipped), 1.1 kB of CSS (0.6 kB gzipped) and a 2.5 kB page (measured by
   `npm run build`).
 - **Instant first answer.** The plan is computed in the browser in microseconds. The AI summary
   arrives later and never blocks the page.

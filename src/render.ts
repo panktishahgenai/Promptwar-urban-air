@@ -2,14 +2,14 @@
 
 import type { PlanText } from './types';
 
-/** Creates an element whose content is plain text, never markup. */
+/** Text goes in via textContent so user or AI text can never inject markup. */
 function element(tag: string, text: string): HTMLElement {
   const node = document.createElement(tag);
   node.textContent = text;
   return node;
 }
 
-/** Replaces the contents of root with the plan; the AI summary is optional. */
+/** Redraws the whole result, so a language switch or new plan never leaves stale text. */
 export function renderPlan(
   root: HTMLElement,
   text: PlanText,

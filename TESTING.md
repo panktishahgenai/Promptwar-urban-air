@@ -10,10 +10,10 @@ and pull request.
 Test Files  11 passed (11)
      Tests  66 passed (66)
 
-Statements : 100%   (494/494)
-Branches   : 95.1%  (136/143)
-Functions  : 97.67% (42/43)
-Lines      : 100%   (494/494)
+Statements : 100%   (528/528)
+Branches   : 95.51% (149/156)
+Functions  : 98.11% (52/53)
+Lines      : 100%   (528/528)
 ```
 
 Coverage covers `src/` and `api/`, excluding the one-line browser entry `main.ts` and the

@@ -10,7 +10,10 @@ export type ValidationResult =
 const COMMUTES: readonly Commute[] = ['car', 'bike', 'transit', 'walk'];
 const MAX_AQI = 500;
 const MAX_CITY_LENGTH = 60;
-/** Letters and their combining marks (needed for Devanagari), so no control characters or punctuation can reach the AI prompt. */
+/**
+ * Letters plus combining marks (Devanagari needs them), in up to four words. Anything
+ * else, such as punctuation or newlines, is refused so it cannot reach the AI prompt.
+ */
 const CITY_PATTERN = /^[\p{L}\p{M}]+(?:[ '-][\p{L}\p{M}]+){0,3}$/u;
 
 /** True when the value is one of the supported commute modes. */
@@ -46,7 +49,7 @@ interface RequiredFields {
   commute: Commute;
 }
 
-/** Reads the three fields that must be present and valid, or returns the id of the first bad one. */
+/** Reads the fields every plan needs, or returns the id of the first invalid one. */
 function readRequired(raw: Record<string, unknown>): RequiredFields | ErrorId {
   const city = trimmed(raw.city);
   const { aqi, commute } = raw;

@@ -97,27 +97,29 @@ language switch that updates `<html lang>`, reduced-motion support, and an autom
 
 ## 7. Tests
 
-66 tests in 11 suites. Coverage: 100% statements and lines, 95.1% branches, 97.7% functions.
+66 tests in 11 suites. Coverage: 100% statements and lines, 95.5% branches, 98.1% functions.
 CI runs lint, types, format, tests with coverage, and the build. Details:
 [TESTING.md](TESTING.md).
 
 ## 8. Project structure
 
-| Path                    | Purpose                                         |
-| ----------------------- | ----------------------------------------------- |
-| `src/types.ts`          | Shared types                                    |
-| `src/plan.ts`           | Pure advice rules and AQI bands                 |
-| `src/copy/`             | All wording: `en.ts`, `hi.ts`, and the resolver |
-| `src/validate.ts`       | Input validation at the boundary                |
-| `src/json.ts`           | Safe readers for untyped JSON (no casts)        |
-| `src/summary.ts`        | Optional Gemini call (timeout, safe fallback)   |
-| `src/limiter.ts`        | In-memory sliding-window rate limiter           |
-| `src/cache.ts`          | In-memory LRU cache with expiry                 |
-| `src/render.ts`         | DOM output using `textContent` only             |
-| `src/app.ts`, `main.ts` | Page wiring (testable) and browser entry point  |
-| `api/summary.ts`        | Serverless endpoint                             |
-| `tests/`                | Vitest suites, including axe-core accessibility |
-| `docs/DECISIONS.md`     | Why the project is built this way               |
+| Path                    | Purpose                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| `src/config.ts`         | Tunable numbers and the Gemini endpoint (never the key) |
+| `src/dom.ts`            | Page elements and translation of labels                 |
+| `src/types.ts`          | Shared types                                            |
+| `src/plan.ts`           | Pure advice rules and AQI bands                         |
+| `src/copy/`             | All wording: `en.ts`, `hi.ts`, and the resolver         |
+| `src/validate.ts`       | Input validation at the boundary                        |
+| `src/json.ts`           | Safe readers for untyped JSON (no casts)                |
+| `src/summary.ts`        | Optional Gemini call (timeout, safe fallback)           |
+| `src/limiter.ts`        | In-memory sliding-window rate limiter                   |
+| `src/cache.ts`          | In-memory LRU cache with expiry                         |
+| `src/render.ts`         | DOM output using `textContent` only                     |
+| `src/app.ts`, `main.ts` | Page wiring (testable) and browser entry point          |
+| `api/summary.ts`        | Serverless endpoint                                     |
+| `tests/`                | Vitest suites, including axe-core accessibility         |
+| `docs/DECISIONS.md`     | Why the project is built this way                       |
 
 More: [SECURITY](SECURITY.md), [ACCESSIBILITY](ACCESSIBILITY.md), [TESTING](TESTING.md),
 [EFFICIENCY](EFFICIENCY.md), [PROBLEM_ALIGNMENT](PROBLEM_ALIGNMENT.md),

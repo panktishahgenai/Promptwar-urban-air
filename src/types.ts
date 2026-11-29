@@ -13,6 +13,7 @@ export interface PlanInput {
   commute: Commute;
   /** Household has children, elderly people or someone with asthma/heart disease. */
   hasVulnerable: boolean;
+  /** Household owns an air purifier, which changes the indoor-air advice. */
   hasPurifier: boolean;
   /** Language for all text shown to the user. */
   lang: Lang;
@@ -41,23 +42,31 @@ export interface Action {
 
 /** Language-neutral result of the rules. */
 export interface Plan {
+  /** Which CPCB band today's AQI falls in. */
   band: BandId;
+  /** Advice that applies today, in display order. Empty means the air is fine. */
   actions: Action[];
 }
 
 /** The plan written out in one language, ready to show. */
 export interface PlanText {
+  /** One-line summary of the day's air. */
   headline: string;
+  /** Each step with the reason it helps. */
   items: { title: string; impact: string }[];
 }
 
 /** Everything the copy files must provide for one language. */
 export interface Strings {
+  /** Display name of each CPCB band. */
   bands: Record<BandId, string>;
   /** `{kg}` in an impact is replaced with the computed CO2 saving. */
   actions: Record<ActionId, { title: string; impact: string }>;
+  /** Headline when no advice applies. */
   allClear: (city: string) => string;
+  /** Headline when the air needs action. `band` is the translated band name. */
   alert: (city: string, band: string, aqi: number) => string;
+  /** Message shown for each validation failure. */
   errors: Record<ErrorId, string>;
   /** Text for elements marked `data-i18n`. */
   ui: Record<UiKey, string>;
