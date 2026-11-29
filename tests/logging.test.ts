@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '../api/summary';
 import { logWarning } from '../src/log';
@@ -13,7 +14,8 @@ const input: PlanInput = {
   lang: 'en',
 };
 
-const SECRET = 'super-secret-key';
+/** A fresh fake key every run, so no key-like literal sits in the source. */
+const FAKE_API_KEY = `test-${randomUUID()}`;
 
 /** Raw lines written to stderr by the code under test. */
 const lines: string[] = [];
@@ -45,18 +47,18 @@ describe('server logging', () => {
 
   it('logs an HTTP failure from Gemini with its status and never the key', async () => {
     const failing = vi.fn().mockResolvedValue(new Response('no', { status: 503 }));
-    expect(await summarize(input, SECRET, failing)).toBeNull();
+    expect(await summarize(input, FAKE_API_KEY, failing)).toBeNull();
     expect(logged()).toEqual([
       { level: 'warn', event: 'gemini_http_error', status: 503 },
     ]);
-    expect(lines.join('')).not.toContain(SECRET);
+    expect(lines.join('')).not.toContain(FAKE_API_KEY);
   });
 
   it('logs the error name, but not its message or the input, when the request fails', async () => {
     const failing = vi
       .fn()
       .mockRejectedValue(new TypeError(`fetch failed for ${input.city}`));
-    expect(await summarize(input, SECRET, failing)).toBeNull();
+    expect(await summarize(input, FAKE_API_KEY, failing)).toBeNull();
     expect(logged()).toEqual([
       { level: 'warn', event: 'gemini_request_failed', reason: 'TypeError' },
     ]);
@@ -65,7 +67,7 @@ describe('server logging', () => {
 
   it('logs when Gemini answers without text', async () => {
     const empty = vi.fn().mockResolvedValue(Response.json({ candidates: [] }));
-    expect(await summarize(input, SECRET, empty)).toBeNull();
+    expect(await summarize(input, FAKE_API_KEY, empty)).toBeNull();
     expect(logged()).toEqual([{ level: 'warn', event: 'gemini_empty_reply' }]);
   });
 

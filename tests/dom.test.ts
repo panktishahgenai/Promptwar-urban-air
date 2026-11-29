@@ -75,7 +75,7 @@ describe('listen', () => {
 
   it('runs an async handler for the event', async () => {
     const button = document.createElement('button');
-    const handler = vi.fn().mockResolvedValue(undefined);
+    const handler = vi.fn(() => Promise.resolve());
     listen(button, 'click', handler);
     button.click();
     await flush();
