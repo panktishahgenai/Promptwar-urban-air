@@ -14,7 +14,7 @@
     <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
     <header>
       <div class="lang">
-        <label for="lang">Language / भाषा</label>
+        <label for="lang">Language / <span lang="hi">भाषा</span></label>
         <select id="lang" name="lang">
           <option value="en" lang="en">English</option>
           <option value="hi" lang="hi">हिन्दी</option>
@@ -28,7 +28,15 @@
     <main id="main">
       <form id="plan-form" novalidate>
         <label for="city" data-i18n="city">City</label>
-        <input id="city" name="city" type="text" autocomplete="address-level2" required />
+        <input
+          id="city"
+          name="city"
+          type="text"
+          autocomplete="address-level2"
+          aria-required="true"
+          aria-describedby="form-error"
+          required
+        />
 
         <label for="aqi" data-i18n="aqi">Today's AQI (0-500)</label>
         <input
@@ -38,11 +46,13 @@
           min="0"
           max="500"
           inputmode="numeric"
+          aria-required="true"
+          aria-describedby="form-error"
           required
         />
 
         <label for="commute" data-i18n="commute">How do you usually travel?</label>
-        <select id="commute" name="commute">
+        <select id="commute" name="commute" aria-describedby="form-error">
           <option value="car" data-i18n="car">Car</option>
           <option value="bike" data-i18n="bike">Bike or scooter</option>
           <option value="transit" data-i18n="transit">Bus or metro</option>

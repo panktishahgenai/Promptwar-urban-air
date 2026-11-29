@@ -97,8 +97,8 @@ language switch that updates `<html lang>`, reduced-motion support, and an autom
 
 ## 7. Tests
 
-66 tests in 11 suites. Coverage: 100% statements and lines, 95.5% branches, 98.1% functions.
-CI runs lint, types, format, tests with coverage, and the build. Details:
+80 tests in 13 suites. Coverage: 100% statements and lines, 94.9% branches, 98.4% functions.
+CI runs two linters (oxlint, plus strict type-aware ESLint with SonarJS), types, format, tests with coverage, and the build. Details:
 [TESTING.md](TESTING.md).
 
 ## 8. Project structure
@@ -113,6 +113,7 @@ CI runs lint, types, format, tests with coverage, and the build. Details:
 | `src/validate.ts`       | Input validation at the boundary                        |
 | `src/json.ts`           | Safe readers for untyped JSON (no casts)                |
 | `src/summary.ts`        | Optional Gemini call (timeout, safe fallback)           |
+| `src/log.ts`            | PII-free structured server logging (stderr)             |
 | `src/limiter.ts`        | In-memory sliding-window rate limiter                   |
 | `src/cache.ts`          | In-memory LRU cache with expiry                         |
 | `src/render.ts`         | DOM output using `textContent` only                     |

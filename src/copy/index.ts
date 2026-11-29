@@ -16,7 +16,8 @@ export function describePlan(plan: Plan, input: PlanInput): PlanText {
   const strings = stringsFor(input.lang);
   const items = plan.actions.map((action) => {
     const { title, impact } = strings.actions[action.id];
-    return { title, impact: impact.replace('{kg}', (action.savedKgCo2 ?? 0).toFixed(1)) };
+    const reason = typeof impact === 'function' ? impact(action.savedKgCo2 ?? 0) : impact;
+    return { title, impact: reason };
   });
   const headline =
     items.length === 0

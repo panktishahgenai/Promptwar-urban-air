@@ -60,8 +60,11 @@ export interface PlanText {
 export interface Strings {
   /** Display name of each CPCB band. */
   bands: Record<BandId, string>;
-  /** `{kg}` in an impact is replaced with the computed CO2 saving. */
-  actions: Record<ActionId, { title: string; impact: string }>;
+  /** Each step's title and reason. An impact may be a function of the computed CO2 saving (kg). */
+  actions: Record<
+    ActionId,
+    { title: string; impact: string | ((kgCo2PerDay: number) => string) }
+  >;
   /** Headline when no advice applies. */
   allClear: (city: string) => string;
   /** Headline when the air needs action. `band` is the translated band name. */

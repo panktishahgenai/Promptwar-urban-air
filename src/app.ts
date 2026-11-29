@@ -1,7 +1,15 @@
 /** Wires the page: form, language switch, local plan first, then the AI summary. */
 
-import { describePlan, stringsFor } from './copy';
-import { applyLanguage, currentLang, findElements, type Elements } from './dom';
+import { describePlan } from './copy';
+import {
+  applyLanguage,
+  clearErrors,
+  currentLang,
+  findElements,
+  listen,
+  showError,
+  type Elements,
+} from './dom';
 import { stringAt } from './json';
 import { buildPlan } from './plan';
 import { renderPlan } from './render';
@@ -37,8 +45,9 @@ interface Presenter {
 /** Builds the presenter. Draws from one place so the plan and summary views cannot drift. */
 function createPresenter(els: Elements, fetchImpl: typeof fetch): Presenter {
   let shown: PlanInput | null = null;
-  const draw = (input: PlanInput, summary: string | null): void =>
+  const draw = (input: PlanInput, summary: string | null): void => {
     renderPlan(els.resultBox, describePlan(buildPlan(input), input), summary);
+  };
 
   return {
     current: () => shown,
@@ -66,13 +75,14 @@ function readForm(els: Elements): unknown {
 
 /** On submit: validate, show the error or the plan, and move focus to the result. */
 function bindForm(els: Elements, presenter: Presenter): void {
-  els.form.addEventListener('submit', async (event) => {
+  listen(els.form, 'submit', async (event) => {
     event.preventDefault();
     const result = validateInput(readForm(els));
-    els.errorBox.textContent = result.ok
-      ? ''
-      : stringsFor(currentLang(els)).errors[result.error];
-    if (!result.ok) return;
+    if (!result.ok) {
+      showError(els, currentLang(els), result.error);
+      return;
+    }
+    clearErrors(els);
     const pending = presenter.show(result.value); // draws the plan before its first await
     els.resultBox.focus();
     await pending;
@@ -81,10 +91,10 @@ function bindForm(els: Elements, presenter: Presenter): void {
 
 /** On language change: retranslate the page and redraw the plan already shown. */
 function bindLanguage(doc: Document, els: Elements, presenter: Presenter): void {
-  els.language.addEventListener('change', async () => {
+  listen(els.language, 'change', async () => {
     const lang = currentLang(els);
     applyLanguage(doc, lang);
-    els.errorBox.textContent = '';
+    clearErrors(els);
     const shown = presenter.current();
     if (shown) await presenter.show({ ...shown, lang });
   });

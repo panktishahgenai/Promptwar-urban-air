@@ -14,8 +14,8 @@ export const EN: Strings = {
   actions: {
     switchCar: {
       title: 'Take the bus or metro, or carpool, instead of driving alone',
-      impact:
-        "Saves about {kg} kg of CO2 per day and takes one car's exhaust off the street.",
+      impact: (kg) =>
+        `Saves about ${kg.toFixed(1)} kg of CO2 per day and takes one car's exhaust off the street.`,
     },
     mask: {
       title: 'Wear an N95 mask and pick a side street away from heavy traffic',
@@ -54,7 +54,7 @@ export const EN: Strings = {
   },
   allClear: (city) => `Air in ${city} is fine today. Normal routines are safe.`,
   alert: (city, band, aqi) =>
-    `${city} air is ${band.toLowerCase()} (AQI ${aqi}). Here is your plan for today.`,
+    `${city} air is ${band.toLowerCase()} (AQI ${String(aqi)}). Here is your plan for today.`,
   errors: {
     shape: 'Request must be an object.',
     city: 'City must be 1 to 4 words, letters only.',

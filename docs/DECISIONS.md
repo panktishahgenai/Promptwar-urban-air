@@ -46,3 +46,13 @@ Short records of why the project is built the way it is.
   clock so they are tested without sleeping.
 - **Consequence:** Protection is per serverless instance, not global. This is stated in
   `SECURITY.md` as a known limit, with the upgrade path.
+
+## 7. Two linters, and degraded paths are logged
+
+- **Context:** A fast linter catches size and complexity; only a type-aware one catches misused
+  promises, unsafe template values and mixed return types. Separately, swallowing an AI failure
+  silently makes a production outage invisible.
+- **Decision:** Run `oxlint` (caps) and `typescript-eslint` strict type-checked with SonarJS together
+  in `npm run check` and CI. When Gemini fails, log one structured line with a status or error name
+  (never the key, IPs or user input) and still fall back to the rule-based plan.
+- **Consequence:** The user never sees the failure, but an operator can search and alert on it.

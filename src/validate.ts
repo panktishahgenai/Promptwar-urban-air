@@ -49,26 +49,28 @@ interface RequiredFields {
   commute: Commute;
 }
 
-/** Reads the fields every plan needs, or returns the id of the first invalid one. */
-function readRequired(raw: Record<string, unknown>): RequiredFields | ErrorId {
+/** Reads the fields every plan needs, or reports the first invalid one. */
+function readRequired(
+  raw: Record<string, unknown>,
+): { ok: true; fields: RequiredFields } | { ok: false; error: ErrorId } {
   const city = trimmed(raw.city);
   const { aqi, commute } = raw;
-  if (!isValidCity(city)) return 'city';
-  if (!isValidAqi(aqi)) return 'aqi';
-  if (!isCommute(commute)) return 'commute';
-  return { city, aqi, commute };
+  if (!isValidCity(city)) return { ok: false, error: 'city' };
+  if (!isValidAqi(aqi)) return { ok: false, error: 'aqi' };
+  if (!isCommute(commute)) return { ok: false, error: 'commute' };
+  return { ok: true, fields: { city, aqi, commute } };
 }
 
 /** Checks untrusted data and returns a clean PlanInput, or the id of the first problem. */
 export function validateInput(raw: unknown): ValidationResult {
   if (!isRecord(raw)) return { ok: false, error: 'shape' };
   const required = readRequired(raw);
-  if (typeof required === 'string') return { ok: false, error: required };
+  if (!required.ok) return required;
 
   return {
     ok: true,
     value: {
-      ...required,
+      ...required.fields,
       hasVulnerable: raw.hasVulnerable === true,
       hasPurifier: raw.hasPurifier === true,
       lang: readLang(raw.lang),

@@ -1,19 +1,19 @@
 # Testing
 
 Run `npm run test` (Vitest, about 2 seconds) or `npm run test:coverage`. `npm run check` also
-runs typecheck, lint and the format check. CI runs all of these plus the build on every push
+runs typecheck, both linters and the format check. CI runs all of these plus the build on every push
 and pull request.
 
 ## Latest verified run
 
 ```
-Test Files  11 passed (11)
-     Tests  66 passed (66)
+Test Files  13 passed (13)
+     Tests  80 passed (80)
 
-Statements : 100%   (528/528)
-Branches   : 95.51% (149/156)
-Functions  : 98.11% (52/53)
-Lines      : 100%   (528/528)
+Statements : 100%   (592/592)
+Branches   : 94.88% (167/176)
+Functions  : 98.38% (61/62)
+Lines      : 100%   (592/592)
 ```
 
 Coverage covers `src/` and `api/`, excluding the one-line browser entry `main.ts` and the
@@ -21,19 +21,21 @@ types-only `types.ts`.
 
 ## Suites
 
-| Suite                    | What it proves                                                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/plan.test.ts`     | AQI band edges; each rule fires only when it should; CO2 saving is 2.4 kg; city and language do not change advice                  |
-| `tests/copy.test.ts`     | Both languages have no empty text or leftover placeholders; Hindi is written in Devanagari                                         |
-| `tests/validate.test.ts` | Good input is trimmed and accepted (including Devanagari cities); 10 hostile or malformed inputs are rejected by id                |
-| `tests/summary.test.ts`  | No key means no network call; key goes in a header; a Hindi reply is requested; errors and outages return null                     |
-| `tests/api.test.ts`      | 400 and 413 on bad input; null summary without a key; 429 after 10 requests; a repeat request hits the cache and calls Gemini once |
-| `tests/limiter.test.ts`  | Limit, per-key separation, and recovery after the window                                                                           |
-| `tests/cache.test.ts`    | Storage, expiry and least-recently-used eviction                                                                                   |
-| `tests/json.test.ts`     | Safe nested reads return null instead of throwing                                                                                  |
-| `tests/render.test.ts`   | Output structure; HTML in plan text is rendered as text (XSS guard)                                                                |
-| `tests/app.test.ts`      | Form flow in jsdom: plan first, then summary; bad input blocks the call; the Hindi switch re-renders and re-requests in Hindi      |
-| `tests/a11y.test.ts`     | axe-core finds no violations in English, after a plan, or in Hindi; the checker catches a deliberately broken page                 |
+| Suite                    | What it proves                                                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/plan.test.ts`     | AQI band edges; each rule fires only when it should; CO2 saving is 2.4 kg; city and language do not change advice                              |
+| `tests/copy.test.ts`     | Both languages have no empty text or leftover placeholders; Hindi is written in Devanagari                                                     |
+| `tests/validate.test.ts` | Good input is trimmed and accepted (including Devanagari cities); 10 hostile or malformed inputs are rejected by id                            |
+| `tests/summary.test.ts`  | No key means no network call; key goes in a header; a Hindi reply is requested; errors and outages return null                                 |
+| `tests/api.test.ts`      | 400 and 413 on bad input; null summary without a key; 429 after 10 requests; a repeat request hits the cache and calls Gemini once             |
+| `tests/limiter.test.ts`  | Limit, per-key separation, and recovery after the window                                                                                       |
+| `tests/cache.test.ts`    | Storage, expiry and least-recently-used eviction                                                                                               |
+| `tests/json.test.ts`     | Safe nested reads return null instead of throwing                                                                                              |
+| `tests/dom.test.ts`      | Errors mark and focus the offending field and clear again; Hindi sets `<html lang>` and the page title; a rejected async handler is reported   |
+| `tests/logging.test.ts`  | Gemini failures log a status or error name as one JSON line, never the key or the user's input; oversized bodies are refused before being read |
+| `tests/render.test.ts`   | Output structure; HTML in plan text is rendered as text (XSS guard)                                                                            |
+| `tests/app.test.ts`      | Form flow in jsdom: plan first, then summary; bad input blocks the call; the Hindi switch re-renders and re-requests in Hindi                  |
+| `tests/a11y.test.ts`     | axe-core finds no violations in English, after a plan, or in Hindi; the checker catches a deliberately broken page                             |
 
 ## Design for testability
 
@@ -47,3 +49,11 @@ types-only `types.ts`.
 The first Hindi tests showed the city check rejected "नई दिल्ली": `\p{L}` does not match
 Devanagari vowel signs, which are combining marks. The pattern now allows `\p{M}` too, and a
 test pins it.
+
+## Static analysis
+
+`npm run check` runs `tsc` (strict, plus `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`),
+`oxlint` (caps: complexity 8, nesting 3, parameters 3, file 150 lines, function 40 lines), and
+`typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked` with SonarJS on `src/` and `api/`.
+One-off audits with `knip` (unused code), `jscpd` (duplication) and `madge` (cycles) found no unused
+exports, 0% duplication and no dependency cycles.

@@ -1,7 +1,7 @@
 /** The page's elements and its translation, kept apart from the behaviour in `app.ts`. */
 
 import { stringsFor } from './copy';
-import type { Lang, UiKey } from './types';
+import type { ErrorId, Lang, UiKey } from './types';
 
 export interface Elements {
   form: HTMLFormElement;
@@ -51,8 +51,57 @@ function isUiKey(key: string | null, ui: Record<UiKey, string>): key is UiKey {
 export function applyLanguage(doc: Document, lang: Lang): void {
   doc.documentElement.lang = lang;
   const { ui } = stringsFor(lang);
+  doc.title = ui.title;
   for (const node of doc.querySelectorAll('[data-i18n]')) {
     const key = node.getAttribute('data-i18n');
     if (isUiKey(key, ui)) node.textContent = ui[key];
   }
+}
+
+/** The field a validation error belongs to; `shape` has no field. */
+function fieldFor(els: Elements, error: ErrorId): HTMLElement | null {
+  const fields: Partial<Record<ErrorId, HTMLElement>> = {
+    city: els.city,
+    aqi: els.aqi,
+    commute: els.commute,
+  };
+  return fields[error] ?? null;
+}
+
+/** Removes the error message and the invalid marking from every field. */
+export function clearErrors(els: Elements): void {
+  els.errorBox.textContent = '';
+  for (const field of [els.city, els.aqi, els.commute])
+    field.removeAttribute('aria-invalid');
+}
+
+/**
+ * Shows the message, marks the offending field invalid (fields already point at the
+ * message through `aria-describedby`) and moves focus there, so keyboard and
+ * screen-reader users land on the problem instead of hunting for it.
+ */
+export function showError(els: Elements, lang: Lang, error: ErrorId): void {
+  clearErrors(els);
+  els.errorBox.textContent = stringsFor(lang).errors[error];
+  const field = fieldFor(els, error);
+  if (field) {
+    field.setAttribute('aria-invalid', 'true');
+    field.focus();
+  }
+}
+
+/**
+ * Adds an event listener whose handler may be async. A rejected handler is reported to
+ * the page's error channel instead of vanishing as an unhandled promise rejection.
+ */
+export function listen<K extends keyof HTMLElementEventMap>(
+  target: HTMLElement,
+  type: K,
+  handler: (event: HTMLElementEventMap[K]) => Promise<void> | void,
+): void {
+  target.addEventListener(type, (event) => {
+    Promise.resolve(handler(event)).catch((error: unknown) => {
+      reportError(error);
+    });
+  });
 }

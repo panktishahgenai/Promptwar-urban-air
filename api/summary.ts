@@ -9,6 +9,7 @@ import {
   ONE_MINUTE_MS,
 } from '../src/config';
 import { createRateLimiter } from '../src/limiter';
+import { logWarning } from '../src/log';
 import { summarize } from '../src/summary';
 import type { PlanInput } from '../src/types';
 import { validateInput } from '../src/validate';
@@ -23,7 +24,13 @@ function json(body: unknown, status: number): Response {
 
 /** The platform sets x-forwarded-for; its first entry is the caller. */
 function clientKey(request: Request): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return caller === undefined || caller === '' ? 'unknown' : caller;
+}
+
+/** True when the client declares a body larger than we accept, so we can refuse before reading it. */
+function declaresOversizedBody(request: Request): boolean {
+  return Number(request.headers.get('content-length')) > MAX_BODY_CHARS;
 }
 
 /** Parses JSON text, returning undefined (which validation rejects) when it is malformed. */
@@ -37,6 +44,7 @@ function parseJson(text: string): unknown {
 
 /** Reads and validates the body, returning the plan input or the error response to send. */
 async function readInput(request: Request): Promise<PlanInput | Response> {
+  if (declaresOversizedBody(request)) return json({ error: 'tooLarge' }, 413);
   const text = await request.text();
   if (text.length > MAX_BODY_CHARS) return json({ error: 'tooLarge' }, 413);
 
@@ -60,7 +68,10 @@ async function respondWithSummary(input: PlanInput): Promise<Response> {
  * `summary: null` if the AI is unavailable. Identical requests reuse the cached summary.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (!allowRequest(clientKey(request))) return json({ error: 'rateLimited' }, 429);
+  if (!allowRequest(clientKey(request))) {
+    logWarning('rate_limited');
+    return json({ error: 'rateLimited' }, 429);
+  }
 
   const input = await readInput(request);
   return input instanceof Response ? input : respondWithSummary(input);
