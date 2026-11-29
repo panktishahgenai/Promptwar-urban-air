@@ -60,4 +60,4 @@ Set `GEMINI_API_KEY` in the project's environment variables (optional).
 
 ## Dependency updates
 
-Dependabot proposes weekly updates (`.github/dependabot.yml`). CI must be green before merging.
+Dependabot proposes one weekly PR of minor and patch updates (`.github/dependabot.yml`); major versions are skipped and upgraded deliberately. CI must be green before merging.
