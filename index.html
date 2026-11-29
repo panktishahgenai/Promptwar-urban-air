@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A simple daily plan for families during winter smog."
+    />
+    <title>Clean Air Home</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <h1>Clean Air Home</h1>
+      <p>
+        Tell us about today's air. Get a low-emission plan and see why each step helps.
+      </p>
+    </header>
+    <main id="main">
+      <form id="plan-form" novalidate>
+        <label for="city">City</label>
+        <input id="city" name="city" type="text" autocomplete="address-level2" required />
+
+        <label for="aqi">Today's AQI (0-500)</label>
+        <input
+          id="aqi"
+          name="aqi"
+          type="number"
+          min="0"
+          max="500"
+          inputmode="numeric"
+          required
+        />
+
+        <label for="commute">How do you usually travel?</label>
+        <select id="commute" name="commute">
+          <option value="car">Car</option>
+          <option value="bike">Bike or scooter</option>
+          <option value="transit">Bus or metro</option>
+          <option value="walk">Walk</option>
+        </select>
+
+        <label class="check"
+          ><input id="vulnerable" type="checkbox" /> Children, elders or asthma at
+          home</label
+        >
+        <label class="check"
+          ><input id="purifier" type="checkbox" /> We have an air purifier</label
+        >
+
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit">Get my plan</button>
+      </form>
+
+      <section id="result" aria-live="polite" tabindex="-1"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
