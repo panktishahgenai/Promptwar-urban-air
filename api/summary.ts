@@ -3,6 +3,7 @@
 import { createCache } from '../src/cache';
 import { createRateLimiter } from '../src/limiter';
 import { summarize } from '../src/summary';
+import type { PlanInput } from '../src/types';
 import { validateInput } from '../src/validate';
 
 const MAX_BODY_CHARS = 2000;
@@ -14,6 +15,7 @@ const CACHE_TTL_MS = 10 * ONE_MINUTE_MS;
 const allowRequest = createRateLimiter(MAX_REQUESTS_PER_MINUTE, ONE_MINUTE_MS);
 const summaries = createCache<string>(CACHE_ENTRIES, CACHE_TTL_MS);
 
+/** A JSON response that browsers and proxies must not store. */
 function json(body: unknown, status: number): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -23,12 +25,33 @@ function clientKey(request: Request): string {
   return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
 }
 
+/** Parses JSON text, returning undefined (which validation rejects) when it is malformed. */
 function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
     return undefined;
   }
+}
+
+/** Reads and validates the body, returning the plan input or the error response to send. */
+async function readInput(request: Request): Promise<PlanInput | Response> {
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) return json({ error: 'tooLarge' }, 413);
+
+  const result = validateInput(parseJson(text));
+  return result.ok ? result.value : json({ error: result.error }, 400);
+}
+
+/** Answers with the cached summary when this exact request was seen recently. */
+async function respondWithSummary(input: PlanInput): Promise<Response> {
+  const cacheKey = JSON.stringify(input);
+  const cached = summaries.get(cacheKey);
+  if (cached) return json({ summary: cached }, 200);
+
+  const summary = await summarize(input, process.env.GEMINI_API_KEY);
+  if (summary) summaries.set(cacheKey, summary);
+  return json({ summary }, 200);
 }
 
 /**
@@ -38,17 +61,6 @@ function parseJson(text: string): unknown {
 export async function POST(request: Request): Promise<Response> {
   if (!allowRequest(clientKey(request))) return json({ error: 'rateLimited' }, 429);
 
-  const text = await request.text();
-  if (text.length > MAX_BODY_CHARS) return json({ error: 'tooLarge' }, 413);
-
-  const result = validateInput(parseJson(text));
-  if (!result.ok) return json({ error: result.error }, 400);
-
-  const cacheKey = JSON.stringify(result.value);
-  const cached = summaries.get(cacheKey);
-  if (cached) return json({ summary: cached }, 200);
-
-  const summary = await summarize(result.value, process.env.GEMINI_API_KEY);
-  if (summary) summaries.set(cacheKey, summary);
-  return json({ summary }, 200);
+  const input = await readInput(request);
+  return input instanceof Response ? input : respondWithSummary(input);
 }

@@ -4,7 +4,7 @@ import { buildPlan } from '../src/plan';
 import type { Lang, PlanInput } from '../src/types';
 
 const LANGS: Lang[] = ['en', 'hi'];
-const DEVANAGARI = /[ऀ-ॿ]/;
+const DEVANAGARI = /[ऀ-ॿ]/u;
 
 const input: PlanInput = {
   city: 'Delhi',

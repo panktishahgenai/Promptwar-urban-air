@@ -19,12 +19,14 @@ interface Elements {
   resultBox: HTMLElement;
 }
 
+/** Finds an element and checks its type, so a broken page fails loudly at start-up. */
 function byId<T extends HTMLElement>(doc: Document, id: string, type: new () => T): T {
   const found = doc.getElementById(id);
   if (!(found instanceof type)) throw new Error(`Missing or wrong element #${id}`);
   return found;
 }
 
+/** Looks up every element the page needs, once. */
 function findElements(doc: Document): Elements {
   return {
     form: byId(doc, 'plan-form', HTMLFormElement),
@@ -39,10 +41,12 @@ function findElements(doc: Document): Elements {
   };
 }
 
+/** The language chosen in the selector; anything unexpected means English. */
 function currentLang(els: Elements): Lang {
   return els.language.value === 'hi' ? 'hi' : 'en';
 }
 
+/** True when `key` names a UI string, so unknown `data-i18n` values are skipped. */
 function isUiKey(key: string | null, ui: Record<UiKey, string>): key is UiKey {
   return key !== null && Object.hasOwn(ui, key);
 }
@@ -57,6 +61,7 @@ function applyLanguage(doc: Document, lang: Lang): void {
   }
 }
 
+/** Asks the server for the AI summary; null on any failure so the local plan stays. */
 async function fetchSummary(
   input: PlanInput,
   fetchImpl: typeof fetch,
@@ -89,7 +94,7 @@ export function initApp(doc: Document, fetchImpl: typeof fetch = fetch): void {
     }
   }
 
-  els.form.addEventListener('submit', (event) => {
+  els.form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const result = validateInput({
       city: els.city.value,
@@ -103,14 +108,15 @@ export function initApp(doc: Document, fetchImpl: typeof fetch = fetch): void {
       ? ''
       : stringsFor(currentLang(els)).errors[result.error];
     if (!result.ok) return;
-    void show(result.value);
+    const pending = show(result.value); // draws the plan before its first await
     els.resultBox.focus();
+    await pending;
   });
 
-  els.language.addEventListener('change', () => {
+  els.language.addEventListener('change', async () => {
     const lang = currentLang(els);
     applyLanguage(doc, lang);
     els.errorBox.textContent = '';
-    if (shown) void show({ ...shown, lang });
+    if (shown) await show({ ...shown, lang });
   });
 }

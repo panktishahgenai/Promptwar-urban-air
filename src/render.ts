@@ -2,6 +2,7 @@
 
 import type { PlanText } from './types';
 
+/** Creates an element whose content is plain text, never markup. */
 function element(tag: string, text: string): HTMLElement {
   const node = document.createElement(tag);
   node.textContent = text;

@@ -6,6 +6,7 @@ import { HI } from './hi';
 
 const BY_LANG: Record<Lang, Strings> = { en: EN, hi: HI };
 
+/** The full set of wording for one language. */
 export function stringsFor(lang: Lang): Strings {
   return BY_LANG[lang];
 }

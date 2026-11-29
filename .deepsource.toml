@@ -1,0 +1,16 @@
+version = 1
+
+test_patterns = ["tests/**"]
+
+exclude_patterns = ["dist/**", "coverage/**", "node_modules/**"]
+
+[[analyzers]]
+name = "javascript"
+
+  [analyzers.meta]
+  dialect = "typescript"
+  module_system = "es-modules"
+  environment = ["browser", "nodejs"]
+
+[[analyzers]]
+name = "secrets"

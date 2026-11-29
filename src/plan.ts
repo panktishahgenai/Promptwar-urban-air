@@ -34,29 +34,37 @@ function bandFor(aqi: number): BandId {
   return AQI_BANDS.find((band) => aqi <= band.max)?.id ?? 'severe';
 }
 
+/** Wraps an action id as a recommendation when its condition holds, else null. */
 function advise(id: ActionId, applies: boolean): Action | null {
   return applies ? { id } : null;
 }
 
+/** Driving alone adds the most avoidable exhaust; show the CO2 saved by switching. */
 const switchFromCar: Rule = ({ commute, aqi }) => {
   if (commute !== 'car' || aqi <= MODERATE_AQI) return null;
   const savedKgCo2 = (CAR_KG_CO2_PER_KM - TRANSIT_KG_CO2_PER_KM) * COMMUTE_KM * 2;
   return { id: 'switchCar', savedKgCo2 };
 };
 
+/** Walkers and cyclists breathe faster, so heavy smog calls for a mask. */
 const protectOutdoorTrips: Rule = ({ commute, aqi }) =>
   advise('mask', (commute === 'bike' || commute === 'walk') && aqi > POOR_AQI);
 
+/** Exercise raises how much smog is inhaled; move it indoors when the air is poor. */
 const moveExerciseIndoors: Rule = ({ aqi }) => advise('exercise', aqi > POOR_AQI);
 
+/** Keep windows shut but air the room briefly when outdoor air is usually cleaner. */
 const ventilateSmartly: Rule = ({ aqi }) => advise('ventilate', aqi > POOR_AQI);
 
+/** Use the purifier if there is one, otherwise free steps that stop adding indoor pollution. */
 const cleanIndoorAir: Rule = ({ aqi, hasPurifier }) =>
   advise(hasPurifier ? 'purifier' : 'noPurifier', aqi > MODERATE_AQI);
 
+/** Children, elders and people with asthma are harmed at lower AQI than healthy adults. */
 const protectVulnerable: Rule = ({ hasVulnerable, aqi }) =>
   advise('vulnerable', hasVulnerable && aqi > MODERATE_AQI);
 
+/** Burning wood, coal or waste for warmth is a major source of winter PM2.5. */
 const avoidBurning: Rule = ({ aqi }) => advise('noBurning', aqi > POOR_AQI);
 
 const RULES: readonly Rule[] = [
