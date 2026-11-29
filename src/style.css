@@ -90,3 +90,14 @@ button {
     transition: opacity 0.15s;
   }
 }
+
+.lang {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.lang select {
+  width: auto;
+}

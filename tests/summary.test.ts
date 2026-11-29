@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PlanInput } from '../src/types';
 import { summarize } from '../src/summary';
+import type { PlanInput } from '../src/types';
 
 const input: PlanInput = {
   city: 'Delhi',
@@ -8,10 +8,16 @@ const input: PlanInput = {
   commute: 'car',
   hasVulnerable: false,
   hasPurifier: false,
+  lang: 'en',
 };
 
 function fakeFetch(response: Response): typeof fetch {
   return vi.fn().mockResolvedValue(response);
+}
+
+function sentPrompt(fetchSpy: typeof fetch): string {
+  const [, options] = vi.mocked(fetchSpy).mock.calls[0] ?? ['', {}];
+  return String(options?.body);
 }
 
 describe('summarize', () => {
@@ -31,10 +37,23 @@ describe('summarize', () => {
     expect(options).toMatchObject({ headers: { 'x-goog-api-key': 'secret' } });
   });
 
-  it('returns null on an HTTP error', async () => {
+  it('asks for a Hindi reply but sends the facts in English', async () => {
+    const fetchSpy = fakeFetch(Response.json({}));
+    await summarize({ ...input, lang: 'hi' }, 'k', fetchSpy);
+    const prompt = sentPrompt(fetchSpy);
+    expect(prompt).toContain('Reply in Hindi');
+    expect(prompt).toContain('Take the bus or metro');
+  });
+
+  it('returns null when the reply has no text', async () => {
     expect(
-      await summarize(input, 'k', fakeFetch(new Response('no', { status: 500 }))),
+      await summarize(input, 'k', fakeFetch(Response.json({ candidates: [] }))),
     ).toBeNull();
+  });
+
+  it('returns null on an HTTP error', async () => {
+    const failing = fakeFetch(new Response('no', { status: 500 }));
+    expect(await summarize(input, 'k', failing)).toBeNull();
   });
 
   it('returns null when the network throws', async () => {

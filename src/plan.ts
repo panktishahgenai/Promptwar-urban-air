@@ -1,35 +1,20 @@
 /**
- * Pure, deterministic smog plan. No I/O, so the same logic runs in the browser
- * (instant, works offline) and on the server (to ground the AI summary).
- * Wording lives in `copy.ts`; this file only decides which advice applies.
+ * Pure, deterministic smog plan. No I/O and no wording, so the same logic runs in the
+ * browser (instant, works offline) and on the server (to ground the AI summary).
+ * Wording lives in `copy/`; this file only decides which advice applies.
  */
 
-import {
-  alertHeadline,
-  carSwitchAction,
-  cleanAirHeadline,
-  EXERCISE_ACTION,
-  MASK_ACTION,
-  NO_BURNING_ACTION,
-  NO_PURIFIER_ACTION,
-  PURIFIER_ACTION,
-  VENTILATION_ACTION,
-  VULNERABLE_ACTION,
-} from './copy';
-import type { Action, PlanInput, Plan } from './types';
+import type { Action, ActionId, BandId, Plan, PlanInput } from './types';
 
 /** Upper AQI bound (inclusive) of each CPCB band. */
-const AQI_BANDS = [
-  { max: 50, label: 'Good' },
-  { max: 100, label: 'Satisfactory' },
-  { max: 200, label: 'Moderate' },
-  { max: 300, label: 'Poor' },
-  { max: 400, label: 'Very poor' },
-  { max: 500, label: 'Severe' },
-] as const;
-
-/** Label for any AQI above the last band's bound. */
-const SEVERE_LABEL = 'Severe';
+const AQI_BANDS: readonly { max: number; id: BandId }[] = [
+  { max: 50, id: 'good' },
+  { max: 100, id: 'satisfactory' },
+  { max: 200, id: 'moderate' },
+  { max: 300, id: 'poor' },
+  { max: 400, id: 'veryPoor' },
+  { max: 500, id: 'severe' },
+];
 
 /** AQI above which the air starts to affect sensitive people. */
 const MODERATE_AQI = 100;
@@ -44,33 +29,35 @@ const TRANSIT_KG_CO2_PER_KM = 0.05;
 
 type Rule = (input: PlanInput) => Action | null;
 
-/** Maps an AQI to its CPCB label; anything above the table is treated as severe. */
-function bandFor(aqi: number): string {
-  return AQI_BANDS.find((candidate) => aqi <= candidate.max)?.label ?? SEVERE_LABEL;
+/** Maps an AQI to its CPCB band; anything above the table is treated as severe. */
+function bandFor(aqi: number): BandId {
+  return AQI_BANDS.find((band) => aqi <= band.max)?.id ?? 'severe';
+}
+
+function advise(id: ActionId, applies: boolean): Action | null {
+  return applies ? { id } : null;
 }
 
 const switchFromCar: Rule = ({ commute, aqi }) => {
   if (commute !== 'car' || aqi <= MODERATE_AQI) return null;
-  const savedKg = (CAR_KG_CO2_PER_KM - TRANSIT_KG_CO2_PER_KM) * COMMUTE_KM * 2;
-  return carSwitchAction(savedKg);
+  const savedKgCo2 = (CAR_KG_CO2_PER_KM - TRANSIT_KG_CO2_PER_KM) * COMMUTE_KM * 2;
+  return { id: 'switchCar', savedKgCo2 };
 };
 
 const protectOutdoorTrips: Rule = ({ commute, aqi }) =>
-  (commute === 'bike' || commute === 'walk') && aqi > POOR_AQI ? MASK_ACTION : null;
+  advise('mask', (commute === 'bike' || commute === 'walk') && aqi > POOR_AQI);
 
-const moveExerciseIndoors: Rule = ({ aqi }) => (aqi > POOR_AQI ? EXERCISE_ACTION : null);
+const moveExerciseIndoors: Rule = ({ aqi }) => advise('exercise', aqi > POOR_AQI);
 
-const ventilateSmartly: Rule = ({ aqi }) => (aqi > POOR_AQI ? VENTILATION_ACTION : null);
+const ventilateSmartly: Rule = ({ aqi }) => advise('ventilate', aqi > POOR_AQI);
 
-const cleanIndoorAir: Rule = ({ aqi, hasPurifier }) => {
-  if (aqi <= MODERATE_AQI) return null;
-  return hasPurifier ? PURIFIER_ACTION : NO_PURIFIER_ACTION;
-};
+const cleanIndoorAir: Rule = ({ aqi, hasPurifier }) =>
+  advise(hasPurifier ? 'purifier' : 'noPurifier', aqi > MODERATE_AQI);
 
 const protectVulnerable: Rule = ({ hasVulnerable, aqi }) =>
-  hasVulnerable && aqi > MODERATE_AQI ? VULNERABLE_ACTION : null;
+  advise('vulnerable', hasVulnerable && aqi > MODERATE_AQI);
 
-const avoidBurning: Rule = ({ aqi }) => (aqi > POOR_AQI ? NO_BURNING_ACTION : null);
+const avoidBurning: Rule = ({ aqi }) => advise('noBurning', aqi > POOR_AQI);
 
 const RULES: readonly Rule[] = [
   switchFromCar,
@@ -84,16 +71,11 @@ const RULES: readonly Rule[] = [
 
 /**
  * Runs every rule and keeps the ones that apply. Rules are independent, so adding
- * advice means adding one function to RULES and one test.
+ * advice means adding one function to RULES, its wording to each language, and a test.
  */
 export function buildPlan(input: PlanInput): Plan {
   const actions = RULES.map((rule) => rule(input)).filter(
     (action): action is Action => action !== null,
   );
-  const band = bandFor(input.aqi);
-  const headline =
-    actions.length === 0
-      ? cleanAirHeadline(input.city)
-      : alertHeadline(input.city, band, input.aqi);
-  return { band, headline, actions };
+  return { band: bandFor(input.aqi), actions };
 }

@@ -1,18 +1,27 @@
 # Security
 
-| Risk                    | Control                                                                                 | Where                        |
-| ----------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
-| Bad or hostile input    | Strict validation: city is 1-4 plain words, AQI is an integer 0-500, commute is an enum | `src/validate.ts`            |
-| Prompt injection        | City cannot contain sentences or punctuation; the prompt uses only validated fields     | `validate.ts`, `summary.ts`  |
-| XSS                     | UI writes with `textContent` only (tested with an `<img onerror>` payload)              | `src/render.ts`              |
-| Secret leakage          | API key lives in an env var, sent in a header, never in the URL or the browser          | `summary.ts`, `.env.example` |
-| Oversized requests      | Body capped at 2000 characters, returns 413                                             | `api/summary.ts`             |
-| Hanging upstream        | 8 second timeout; any failure falls back to the rule-based plan                         | `summary.ts`                 |
-| Browser hardening       | CSP (self only), `nosniff`, `no-referrer`, `frame-ancestors none`                       | `vercel.json`                |
-| No personal data stored | Nothing is saved or logged; responses are `Cache-Control: no-store`                     | `api/summary.ts`             |
+| Risk                   | Control                                                                                                     | Where                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Hostile or bad input   | Strict validation: city is 1-4 words of letters, AQI is an integer 0-500, commute and language are enums    | `src/validate.ts`            |
+| Prompt injection       | City cannot hold punctuation, sentences or control characters; the prompt is built only from validated data | `validate.ts`, `summary.ts`  |
+| XSS                    | UI writes with `textContent` only (tested with an `<img onerror>` payload)                                  | `src/render.ts`              |
+| Secret leakage         | API key lives in an env var, is sent in a header, and never reaches the browser or a URL                    | `summary.ts`, `.env.example` |
+| Abuse and cost         | Sliding-window rate limit, 10 requests a minute per caller, then HTTP 429                                   | `src/limiter.ts`             |
+| Repeat AI calls        | Identical requests are answered from a capped, expiring cache                                               | `src/cache.ts`               |
+| Oversized requests     | Body capped at 2000 characters, returns 413                                                                 | `api/summary.ts`             |
+| Hanging upstream       | 8 second timeout; any failure falls back to the rule-based plan                                             | `summary.ts`                 |
+| Information disclosure | Errors are short ids (`city`, `aqi`, `rateLimited`); no stack traces, no echoed input                       | `api/summary.ts`             |
+| Browser hardening      | CSP (self only), `nosniff`, `no-referrer`, `frame-ancestors none`                                           | `vercel.json`                |
+| Personal data          | Nothing is stored or logged; responses are `Cache-Control: no-store`                                        | `api/summary.ts`             |
+| Dependencies           | Zero runtime dependencies; `npm audit --omit=dev` reports 0 vulnerabilities                                 | `package.json`               |
 
 ## Known limits
 
-- No per-IP rate limiting. Add Vercel Firewall rules or a quota before heavy public use.
-- Four-word city names could still carry a short instruction. The model prompt only
-  asks it to summarise the given plan, and the output is rendered as plain text.
+- **Rate limit and cache are per instance.** On serverless hosting each warm instance counts
+  separately, so this blunts bursts but is not a global quota. Use platform firewall rules
+  or a shared store (for example Redis) before heavy public use.
+- **The caller is identified by `x-forwarded-for`.** That header is set by the hosting
+  platform; behind a proxy that does not set it, all callers share one bucket.
+- **Short free text still reaches the model.** A four-word city name could carry a short
+  instruction. The prompt only asks the model to summarise the given plan, and its output is
+  rendered as plain text, so the impact is limited to an odd summary.

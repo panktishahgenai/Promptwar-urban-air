@@ -1,16 +1,17 @@
 /** Validates untrusted input at the boundary (browser form and API body). */
 
 import { isRecord } from './json';
-import type { Commute, PlanInput } from './types';
+import type { Commute, ErrorId, Lang, PlanInput } from './types';
 
+/** On failure `error` is an id; `copy` turns it into a message in the user's language. */
 export type ValidationResult =
-  { ok: true; value: PlanInput } | { ok: false; error: string };
+  { ok: true; value: PlanInput } | { ok: false; error: ErrorId };
 
 const COMMUTES: readonly Commute[] = ['car', 'bike', 'transit', 'walk'];
 const MAX_AQI = 500;
 const MAX_CITY_LENGTH = 60;
-/** One to four words; spaces, hyphens and apostrophes only between letters. Blocks sentence-style prompt injection. */
-const CITY_PATTERN = /^\p{L}+(?:[ '-]\p{L}+){0,3}$/u;
+/** Letters and their combining marks (needed for Devanagari), so no control characters or punctuation can reach the AI prompt. */
+const CITY_PATTERN = /^[\p{L}\p{M}]+(?:[ '-][\p{L}\p{M}]+){0,3}$/u;
 
 function isCommute(value: unknown): value is Commute {
   return COMMUTES.some((commute) => commute === value);
@@ -26,18 +27,20 @@ function isValidAqi(aqi: unknown): aqi is number {
   return typeof aqi === 'number' && Number.isInteger(aqi) && aqi >= 0 && aqi <= MAX_AQI;
 }
 
-/** Checks untrusted data and returns a clean PlanInput, or a message safe to show users. */
+/** Unknown or missing languages fall back to English. */
+function readLang(value: unknown): Lang {
+  return value === 'hi' ? 'hi' : 'en';
+}
+
+/** Checks untrusted data and returns a clean PlanInput, or the id of the first problem. */
 export function validateInput(raw: unknown): ValidationResult {
-  if (!isRecord(raw)) return { ok: false, error: 'Request must be an object.' };
+  if (!isRecord(raw)) return { ok: false, error: 'shape' };
   const { aqi, commute, hasVulnerable, hasPurifier } = raw;
   const city = typeof raw.city === 'string' ? raw.city.trim() : raw.city;
 
-  if (!isValidCity(city))
-    return { ok: false, error: 'City must be 1 to 4 words, letters only.' };
-  if (!isValidAqi(aqi)) {
-    return { ok: false, error: `AQI must be a whole number from 0 to ${MAX_AQI}.` };
-  }
-  if (!isCommute(commute)) return { ok: false, error: 'Choose a valid commute.' };
+  if (!isValidCity(city)) return { ok: false, error: 'city' };
+  if (!isValidAqi(aqi)) return { ok: false, error: 'aqi' };
+  if (!isCommute(commute)) return { ok: false, error: 'commute' };
 
   return {
     ok: true,
@@ -47,6 +50,7 @@ export function validateInput(raw: unknown): ValidationResult {
       commute,
       hasVulnerable: hasVulnerable === true,
       hasPurifier: hasPurifier === true,
+      lang: readLang(raw.lang),
     },
   };
 }

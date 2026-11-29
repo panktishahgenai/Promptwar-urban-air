@@ -1,6 +1,6 @@
 /** Renders a plan into the page. Uses textContent only, never innerHTML. */
 
-import type { Plan } from './types';
+import type { PlanText } from './types';
 
 function element(tag: string, text: string): HTMLElement {
   const node = document.createElement(tag);
@@ -9,15 +9,19 @@ function element(tag: string, text: string): HTMLElement {
 }
 
 /** Replaces the contents of root with the plan; the AI summary is optional. */
-export function renderPlan(root: HTMLElement, plan: Plan, summary: string | null): void {
+export function renderPlan(
+  root: HTMLElement,
+  text: PlanText,
+  summary: string | null,
+): void {
   const list = document.createElement('ul');
-  for (const action of plan.actions) {
-    const item = document.createElement('li');
-    item.append(element('strong', action.title), element('p', action.impact));
-    list.append(item);
+  for (const item of text.items) {
+    const row = document.createElement('li');
+    row.append(element('strong', item.title), element('p', item.impact));
+    list.append(row);
   }
 
-  root.replaceChildren(element('h2', plan.headline));
+  root.replaceChildren(element('h2', text.headline));
   if (summary) root.append(element('p', summary));
   root.append(list);
 }

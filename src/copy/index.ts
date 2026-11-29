@@ -1,0 +1,25 @@
+/** Picks the wording for a language and writes a plan out in it. */
+
+import type { Lang, Plan, PlanInput, PlanText, Strings } from '../types';
+import { EN } from './en';
+import { HI } from './hi';
+
+const BY_LANG: Record<Lang, Strings> = { en: EN, hi: HI };
+
+export function stringsFor(lang: Lang): Strings {
+  return BY_LANG[lang];
+}
+
+/** Turns the language-neutral plan into headline and step text for `input.lang`. */
+export function describePlan(plan: Plan, input: PlanInput): PlanText {
+  const strings = stringsFor(input.lang);
+  const items = plan.actions.map((action) => {
+    const { title, impact } = strings.actions[action.id];
+    return { title, impact: impact.replace('{kg}', (action.savedKgCo2 ?? 0).toFixed(1)) };
+  });
+  const headline =
+    items.length === 0
+      ? strings.allClear(input.city)
+      : strings.alert(input.city, strings.bands[plan.band], input.aqi);
+  return { headline, items };
+}

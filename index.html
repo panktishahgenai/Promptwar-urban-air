@@ -11,19 +11,26 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
     <header>
-      <h1>Clean Air Home</h1>
-      <p>
+      <div class="lang">
+        <label for="lang">Language / भाषा</label>
+        <select id="lang" name="lang">
+          <option value="en" lang="en">English</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+        </select>
+      </div>
+      <h1 data-i18n="title">Clean Air Home</h1>
+      <p data-i18n="intro">
         Tell us about today's air. Get a low-emission plan and see why each step helps.
       </p>
     </header>
     <main id="main">
       <form id="plan-form" novalidate>
-        <label for="city">City</label>
+        <label for="city" data-i18n="city">City</label>
         <input id="city" name="city" type="text" autocomplete="address-level2" required />
 
-        <label for="aqi">Today's AQI (0-500)</label>
+        <label for="aqi" data-i18n="aqi">Today's AQI (0-500)</label>
         <input
           id="aqi"
           name="aqi"
@@ -34,24 +41,25 @@
           required
         />
 
-        <label for="commute">How do you usually travel?</label>
+        <label for="commute" data-i18n="commute">How do you usually travel?</label>
         <select id="commute" name="commute">
-          <option value="car">Car</option>
-          <option value="bike">Bike or scooter</option>
-          <option value="transit">Bus or metro</option>
-          <option value="walk">Walk</option>
+          <option value="car" data-i18n="car">Car</option>
+          <option value="bike" data-i18n="bike">Bike or scooter</option>
+          <option value="transit" data-i18n="transit">Bus or metro</option>
+          <option value="walk" data-i18n="walk">Walk</option>
         </select>
 
-        <label class="check"
-          ><input id="vulnerable" type="checkbox" /> Children, elders or asthma at
-          home</label
-        >
-        <label class="check"
-          ><input id="purifier" type="checkbox" /> We have an air purifier</label
-        >
+        <label class="check">
+          <input id="vulnerable" type="checkbox" />
+          <span data-i18n="vulnerable">Children, elders or asthma at home</span>
+        </label>
+        <label class="check">
+          <input id="purifier" type="checkbox" />
+          <span data-i18n="purifier">We have an air purifier</span>
+        </label>
 
         <p id="form-error" class="error" role="alert"></p>
-        <button type="submit">Get my plan</button>
+        <button type="submit" data-i18n="submit">Get my plan</button>
       </form>
 
       <section id="result" aria-live="polite" tabindex="-1"></section>
