@@ -7,6 +7,9 @@ Hindi (हिन्दी)**.
 
 Challenge: _Urban Air Quality Assistant_, a GenAI assistant for severe winter smog.
 
+**Live app:** https://panktishahgenai.github.io/Promptwar-urban-air/ (GitHub Pages; static, so the AI summary
+is off there and the rule-based plan is shown. Run it with a server and a Gemini key for the summary.)
+
 ## Architecture
 
 ```

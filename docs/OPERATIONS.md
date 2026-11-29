@@ -58,6 +58,14 @@ npm run build      # outputs dist/
 On Vercel the `api/` folder deploys as a function and `vercel.json` sets security headers.
 Set `GEMINI_API_KEY` in the project's environment variables (optional).
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` builds the app and publishes it on every push to `main`
+(Settings, Pages, source: GitHub Actions). Pages serves static files only, so `/api/summary`
+does not exist there: the browser's request returns 404, the app treats that as "no summary",
+and users see the full rule-based plan. For the AI summary, deploy `api/` on a host that runs
+functions and set `GEMINI_API_KEY`.
+
 ## Dependency updates
 
 Dependabot proposes one weekly PR of minor and patch updates (`.github/dependabot.yml`); major versions are skipped and upgraded deliberately. CI must be green before merging.

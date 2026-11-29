@@ -25,6 +25,7 @@ All notable changes. Format follows [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 
+- Relative asset paths (`base: './'`) and a GitHub Pages workflow publish a live static build.
 - The API is built by `createSummaryHandler(deps)`, so dependencies are injected and there is no
   module-level state.
 

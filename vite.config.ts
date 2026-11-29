@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Relative asset paths, so the built page works at a site root (Vercel) and under a
+  // sub-path (GitHub Pages: https://<user>.github.io/<repo>/).
+  base: './',
   test: {
     include: ['tests/**/*.test.ts'],
     setupFiles: ['tests/silence-logs.ts'],
