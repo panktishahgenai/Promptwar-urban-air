@@ -1,0 +1,15 @@
+{
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "complexity": ["error", 8],
+    "max-depth": ["error", 3],
+    "max-params": ["error", 3],
+    "max-lines": ["error", 150],
+    "max-lines-per-function": [
+      "error",
+      { "max": 40, "skipBlankLines": true, "skipComments": true }
+    ],
+    "no-console": "error",
+    "eqeqeq": "error"
+  }
+}

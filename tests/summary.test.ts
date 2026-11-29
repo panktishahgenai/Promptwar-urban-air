@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PlanInput } from '../src/plan';
+import type { PlanInput } from '../src/types';
 import { summarize } from '../src/summary';
 
 const input: PlanInput = {

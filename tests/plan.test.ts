@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlan, type PlanInput } from '../src/plan';
+import { buildPlan } from '../src/plan';
+import type { PlanInput } from '../src/types';
 
 const base: PlanInput = {
   city: 'Delhi',

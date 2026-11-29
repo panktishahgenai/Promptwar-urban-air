@@ -1,6 +1,6 @@
 /** Renders a plan into the page. Uses textContent only, never innerHTML. */
 
-import type { Plan } from './plan';
+import type { Plan } from './types';
 
 function element(tag: string, text: string): HTMLElement {
   const node = document.createElement(tag);

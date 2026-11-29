@@ -1,14 +1,15 @@
 /** Optional Gemini summary. The rule-based plan is always the source of truth. */
 
-import { buildPlan, type PlanInput } from './plan';
+import { stringAt } from './json';
+import { buildPlan } from './plan';
+import type { PlanInput } from './types';
 
 const GEMINI_URL =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 const REQUEST_TIMEOUT_MS = 8000;
 
-interface GeminiResponse {
-  candidates?: { content?: { parts?: { text?: string }[] } }[];
-}
+/** Where Gemini puts the generated text in its JSON reply. */
+const TEXT_PATH = ['candidates', 0, 'content', 'parts', 0, 'text'] as const;
 
 function buildPrompt(input: PlanInput): string {
   const plan = buildPlan(input);
@@ -38,8 +39,7 @@ export async function summarize(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) return null;
-    const data = (await response.json()) as GeminiResponse;
-    return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? null;
+    return stringAt(await response.json(), TEXT_PATH)?.trim() ?? null;
   } catch {
     // Network error or timeout: the caller falls back to the rule-based plan.
     return null;

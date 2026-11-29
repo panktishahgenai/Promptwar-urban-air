@@ -32,15 +32,19 @@ For the AI summary, copy `.env.example` to `.env` and set `GEMINI_API_KEY`, then
 
 ## Layout
 
-| Path              | Purpose                                       |
-| ----------------- | --------------------------------------------- |
-| `src/plan.ts`     | Pure advice rules and AQI bands               |
-| `src/validate.ts` | Input validation at the boundary              |
-| `src/summary.ts`  | Optional Gemini call (timeout, safe fallback) |
-| `src/render.ts`   | DOM output using `textContent` only           |
-| `src/main.ts`     | Form wiring                                   |
-| `api/summary.ts`  | Serverless endpoint                           |
-| `tests/`          | Vitest suites                                 |
+| Path              | Purpose                                         |
+| ----------------- | ----------------------------------------------- |
+| `src/types.ts`    | Shared types                                    |
+| `src/copy.ts`     | All user-facing wording (one file to translate) |
+| `src/json.ts`     | Safe readers for untyped JSON (no casts)        |
+| `src/app.ts`      | Form wiring, testable with a fetch stub         |
+| `src/plan.ts`     | Pure advice rules and AQI bands                 |
+| `src/validate.ts` | Input validation at the boundary                |
+| `src/summary.ts`  | Optional Gemini call (timeout, safe fallback)   |
+| `src/render.ts`   | DOM output using `textContent` only             |
+| `src/main.ts`     | Browser entry point                             |
+| `api/summary.ts`  | Serverless endpoint                             |
+| `tests/`          | Vitest suites                                   |
 
 More: [SECURITY](SECURITY.md), [ACCESSIBILITY](ACCESSIBILITY.md),
 [TESTING](TESTING.md), [EFFICIENCY](EFFICIENCY.md),

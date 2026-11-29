@@ -1,35 +1,22 @@
 /**
  * Pure, deterministic smog plan. No I/O, so the same logic runs in the browser
  * (instant, works offline) and on the server (to ground the AI summary).
+ * Wording lives in `copy.ts`; this file only decides which advice applies.
  */
 
-export type Commute = 'car' | 'bike' | 'transit' | 'walk';
-
-export interface PlanInput {
-  /** Display name only; it never changes which advice is given. */
-  city: string;
-  /** Indian national AQI (CPCB scale), 0-500. */
-  aqi: number;
-  /** Main way the household travels on a normal weekday. */
-  commute: Commute;
-  /** Household has children, elderly people or someone with asthma/heart disease. */
-  hasVulnerable: boolean;
-  hasPurifier: boolean;
-}
-
-export interface Action {
-  title: string;
-  /** Plain-language effect of the choice, shown next to the title. */
-  impact: string;
-}
-
-export interface Plan {
-  /** CPCB label such as "Poor". */
-  band: string;
-  /** One-line summary shown above the actions. */
-  headline: string;
-  actions: Action[];
-}
+import {
+  alertHeadline,
+  carSwitchAction,
+  cleanAirHeadline,
+  EXERCISE_ACTION,
+  MASK_ACTION,
+  NO_BURNING_ACTION,
+  NO_PURIFIER_ACTION,
+  PURIFIER_ACTION,
+  VENTILATION_ACTION,
+  VULNERABLE_ACTION,
+} from './copy';
+import type { Action, PlanInput, Plan } from './types';
 
 /** Upper AQI bound (inclusive) of each CPCB band. */
 const AQI_BANDS = [
@@ -65,72 +52,25 @@ function bandFor(aqi: number): string {
 const switchFromCar: Rule = ({ commute, aqi }) => {
   if (commute !== 'car' || aqi <= MODERATE_AQI) return null;
   const savedKg = (CAR_KG_CO2_PER_KM - TRANSIT_KG_CO2_PER_KM) * COMMUTE_KM * 2;
-  return {
-    title: 'Take the bus or metro, or carpool, instead of driving alone',
-    impact: `Saves about ${savedKg.toFixed(1)} kg of CO2 per day and takes one car's exhaust off the street.`,
-  };
+  return carSwitchAction(savedKg);
 };
 
-const protectOutdoorTrips: Rule = ({ commute, aqi }) => {
-  if (commute === 'car' || commute === 'transit' || aqi <= POOR_AQI) return null;
-  return {
-    title: 'Wear an N95 mask and pick a side street away from heavy traffic',
-    impact:
-      'Walking or cycling makes you breathe faster, so you inhale more smog. N95 masks filter most fine particles (PM2.5).',
-  };
-};
+const protectOutdoorTrips: Rule = ({ commute, aqi }) =>
+  (commute === 'bike' || commute === 'walk') && aqi > POOR_AQI ? MASK_ACTION : null;
 
-const moveExerciseIndoors: Rule = ({ aqi }) =>
-  aqi > POOR_AQI
-    ? {
-        title: 'Exercise indoors today and skip the morning park walk',
-        impact:
-          'Smog is usually thickest at dawn in winter. Indoor exercise avoids the highest exposure of the day.',
-      }
-    : null;
+const moveExerciseIndoors: Rule = ({ aqi }) => (aqi > POOR_AQI ? EXERCISE_ACTION : null);
 
-const ventilateSmartly: Rule = ({ aqi }) =>
-  aqi > POOR_AQI
-    ? {
-        title: 'Keep windows shut, and open them for 10 minutes around 1-3 pm',
-        impact:
-          'Afternoon air mixes upward and is usually cleaner, so you refresh the room without letting in the worst smog.',
-      }
-    : null;
+const ventilateSmartly: Rule = ({ aqi }) => (aqi > POOR_AQI ? VENTILATION_ACTION : null);
 
 const cleanIndoorAir: Rule = ({ aqi, hasPurifier }) => {
   if (aqi <= MODERATE_AQI) return null;
-  return hasPurifier
-    ? {
-        title: 'Run the purifier in the room you use most, with the door closed',
-        impact:
-          'A purifier in one closed room can cut indoor fine particles substantially.',
-      }
-    : {
-        title:
-          'Damp-mop floors, skip incense and mosquito coils, use the kitchen exhaust',
-        impact:
-          'Dry sweeping lifts dust and smoke adds PM2.5. These free steps stop adding to indoor pollution.',
-      };
+  return hasPurifier ? PURIFIER_ACTION : NO_PURIFIER_ACTION;
 };
 
 const protectVulnerable: Rule = ({ hasVulnerable, aqi }) =>
-  hasVulnerable && aqi > MODERATE_AQI
-    ? {
-        title:
-          'Keep children, elders and anyone with asthma indoors; keep inhalers handy',
-        impact: 'These groups are harmed at lower pollution levels than healthy adults.',
-      }
-    : null;
+  hasVulnerable && aqi > MODERATE_AQI ? VULNERABLE_ACTION : null;
 
-const avoidBurning: Rule = ({ aqi }) =>
-  aqi > POOR_AQI
-    ? {
-        title:
-          'Layer clothing and use an electric heater instead of burning wood, coal or waste',
-        impact: 'Open burning is a major source of winter PM2.5 in many cities.',
-      }
-    : null;
+const avoidBurning: Rule = ({ aqi }) => (aqi > POOR_AQI ? NO_BURNING_ACTION : null);
 
 const RULES: readonly Rule[] = [
   switchFromCar,
@@ -142,13 +82,6 @@ const RULES: readonly Rule[] = [
   avoidBurning,
 ];
 
-function headlineFor(input: PlanInput, actionCount: number): string {
-  if (actionCount === 0) {
-    return `Air in ${input.city} is fine today. Normal routines are safe.`;
-  }
-  return `${input.city} air is ${bandFor(input.aqi).toLowerCase()} (AQI ${input.aqi}). Here is your plan for today.`;
-}
-
 /**
  * Runs every rule and keeps the ones that apply. Rules are independent, so adding
  * advice means adding one function to RULES and one test.
@@ -157,9 +90,10 @@ export function buildPlan(input: PlanInput): Plan {
   const actions = RULES.map((rule) => rule(input)).filter(
     (action): action is Action => action !== null,
   );
-  return {
-    band: bandFor(input.aqi),
-    headline: headlineFor(input, actions.length),
-    actions,
-  };
+  const band = bandFor(input.aqi);
+  const headline =
+    actions.length === 0
+      ? cleanAirHeadline(input.city)
+      : alertHeadline(input.city, band, input.aqi);
+  return { band, headline, actions };
 }
