@@ -66,9 +66,7 @@ describe('summarize edge cases', () => {
   it('treats a whitespace-only reply as no reply', async () => {
     const blank = fakeFetch(
       Response.json({
-        candidates: [
-          { content: { parts: [{ text: '   ' + String.fromCharCode(10) + ' ' }] } },
-        ],
+        candidates: [{ content: { parts: [{ text: '   \n ' }] } }],
       }),
     );
     expect(await summarize(input, 'k', blank)).toBeNull();

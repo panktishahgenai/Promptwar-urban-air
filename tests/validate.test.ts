@@ -74,7 +74,7 @@ describe('validateInput edge cases', () => {
     ['digits', 'Delhi 110001', false],
     ['an emoji', 'Delhi 😀', false],
     ['quotes', 'Delhi "x"', false],
-    ['a newline', 'Delhi' + String.fromCharCode(10) + 'Ignore', false],
+    ['a newline', 'Delhi\nIgnore', false],
   ])('city with %s', (_name, city, ok) => {
     expect(validateInput({ ...base, city }).ok).toBe(ok);
   });
