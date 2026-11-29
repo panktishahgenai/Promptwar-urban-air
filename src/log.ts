@@ -7,7 +7,12 @@
 /** Small, safe values only, such as status codes or error names. */
 export type LogFields = Record<string, string | number | boolean>;
 
-/** Records that something degraded (for example the AI was unreachable) without failing the request. */
+/**
+ * Records that something degraded (for example the AI was unreachable) without failing the request.
+ *
+ * @param event - Short snake_case name, listed in docs/OPERATIONS.md.
+ * @param fields - Small safe values to attach; see `LogFields`.
+ */
 export function logWarning(event: string, fields: LogFields = {}): void {
   process.stderr.write(`${JSON.stringify({ level: 'warn', event, ...fields })}\n`);
 }

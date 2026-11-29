@@ -97,9 +97,9 @@ language switch that updates `<html lang>`, reduced-motion support, and an autom
 
 ## 7. Tests
 
-80 tests in 13 suites. Coverage: 100% statements and lines, 94.9% branches, 98.4% functions.
-CI runs two linters (oxlint, plus strict type-aware ESLint with SonarJS), types, format, tests with coverage, and the build. Details:
-[TESTING.md](TESTING.md).
+Unit, integration and accessibility tests with coverage, two linters (oxlint, plus strict type-aware
+ESLint with SonarJS, JSDoc and naming rules), types, format and build, all run in CI. Current results and
+what each suite proves: [TESTING.md](TESTING.md).
 
 ## 8. Project structure
 
@@ -114,6 +114,9 @@ CI runs two linters (oxlint, plus strict type-aware ESLint with SonarJS), types,
 | `src/json.ts`           | Safe readers for untyped JSON (no casts)                |
 | `src/summary.ts`        | Optional Gemini call (timeout, safe fallback)           |
 | `src/log.ts`            | PII-free structured server logging (stderr)             |
+| `src/handler.ts`        | Summary endpoint logic with injected dependencies       |
+| `src/body.ts`           | Size-limited streaming read of a request body           |
+| `src/caller.ts`         | Identifies the caller for rate limiting                 |
 | `src/limiter.ts`        | In-memory sliding-window rate limiter                   |
 | `src/cache.ts`          | In-memory LRU cache with expiry                         |
 | `src/render.ts`         | DOM output using `textContent` only                     |
@@ -122,6 +125,6 @@ CI runs two linters (oxlint, plus strict type-aware ESLint with SonarJS), types,
 | `tests/`                | Vitest suites, including axe-core accessibility         |
 | `docs/DECISIONS.md`     | Why the project is built this way                       |
 
-More: [SECURITY](SECURITY.md), [ACCESSIBILITY](ACCESSIBILITY.md), [TESTING](TESTING.md),
+More: [CONVENTIONS](docs/CONVENTIONS.md), [OPERATIONS](docs/OPERATIONS.md), [CHANGELOG](CHANGELOG.md), [SECURITY](SECURITY.md), [ACCESSIBILITY](ACCESSIBILITY.md), [TESTING](TESTING.md),
 [EFFICIENCY](EFFICIENCY.md), [PROBLEM_ALIGNMENT](PROBLEM_ALIGNMENT.md),
 [CONTRIBUTING](CONTRIBUTING.md), [LICENSE](LICENSE).

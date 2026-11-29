@@ -3,6 +3,7 @@
 import { stringsFor } from './copy';
 import type { ErrorId, Lang, UiKey } from './types';
 
+/** The page elements the app reads from and writes to. */
 export interface Elements {
   form: HTMLFormElement;
   city: HTMLInputElement;
@@ -22,7 +23,12 @@ function byId<T extends HTMLElement>(doc: Document, id: string, type: new () => 
   return found;
 }
 
-/** Looks up every element the page needs, once. */
+/**
+ * Looks up every element the page needs, once.
+ *
+ * @param doc - The page.
+ * @returns The elements. Throws if one is missing or the wrong kind, so a broken page fails at start-up.
+ */
 export function findElements(doc: Document): Elements {
   return {
     form: byId(doc, 'plan-form', HTMLFormElement),
@@ -37,7 +43,12 @@ export function findElements(doc: Document): Elements {
   };
 }
 
-/** The language chosen in the selector; anything unexpected means English. */
+/**
+ * Reads the language chosen in the selector.
+ *
+ * @param els - The page elements.
+ * @returns `hi` or `en`; anything unexpected means English.
+ */
 export function currentLang(els: Elements): Lang {
   return els.language.value === 'hi' ? 'hi' : 'en';
 }
@@ -47,7 +58,12 @@ function isUiKey(key: string | null, ui: Record<UiKey, string>): key is UiKey {
   return key !== null && Object.hasOwn(ui, key);
 }
 
-/** Sets the page language and rewrites every element marked `data-i18n`. */
+/**
+ * Sets the page language, title, and every element marked `data-i18n`.
+ *
+ * @param doc - The page.
+ * @param lang - The language to show.
+ */
 export function applyLanguage(doc: Document, lang: Lang): void {
   doc.documentElement.lang = lang;
   const { ui } = stringsFor(lang);
@@ -68,7 +84,11 @@ function fieldFor(els: Elements, error: ErrorId): HTMLElement | null {
   return fields[error] ?? null;
 }
 
-/** Removes the error message and the invalid marking from every field. */
+/**
+ * Removes the error message and the invalid marking from every field.
+ *
+ * @param els - The page elements.
+ */
 export function clearErrors(els: Elements): void {
   els.errorBox.textContent = '';
   for (const field of [els.city, els.aqi, els.commute])
@@ -79,6 +99,10 @@ export function clearErrors(els: Elements): void {
  * Shows the message, marks the offending field invalid (fields already point at the
  * message through `aria-describedby`) and moves focus there, so keyboard and
  * screen-reader users land on the problem instead of hunting for it.
+ *
+ * @param els - The page elements.
+ * @param lang - Language for the message.
+ * @param error - Which check failed.
  */
 export function showError(els: Elements, lang: Lang, error: ErrorId): void {
   clearErrors(els);
@@ -93,6 +117,10 @@ export function showError(els: Elements, lang: Lang, error: ErrorId): void {
 /**
  * Adds an event listener whose handler may be async. A rejected handler is reported to
  * the page's error channel instead of vanishing as an unhandled promise rejection.
+ *
+ * @param target - Element to listen on.
+ * @param type - Event name, such as `submit`.
+ * @param handler - Called with the event; may return a promise.
  */
 export function listen<K extends keyof HTMLElementEventMap>(
   target: HTMLElement,

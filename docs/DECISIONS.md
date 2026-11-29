@@ -56,3 +56,13 @@ Short records of why the project is built the way it is.
   in `npm run check` and CI. When Gemini fails, log one structured line with a status or error name
   (never the key, IPs or user input) and still fall back to the rule-based plan.
 - **Consequence:** The user never sees the failure, but an operator can search and alert on it.
+
+## 8. Dependencies are passed in, not imported as module state
+
+- **Context:** The endpoint used a module-level rate limiter and cache, which made tests depend on
+  invented client addresses and hid state from readers.
+- **Decision:** `createSummaryHandler(deps)` takes the limiter, the caches and the summariser as
+  arguments; `api/summary.ts` is a thin file that wires the real ones.
+- **Consequence:** Handler tests use plain fakes and need no network, clock or globals.
+  The language stays inside `PlanInput` on purpose: it is part of the request, the cache key
+  and the AI prompt, and moving it out would only add a second value to pass everywhere.

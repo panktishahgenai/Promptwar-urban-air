@@ -27,6 +27,7 @@ const COMMUTE_KM = 10;
 const CAR_KG_CO2_PER_KM = 0.17;
 const TRANSIT_KG_CO2_PER_KM = 0.05;
 
+/** A piece of advice: returns the action when it applies to this household, else null. */
 type Rule = (input: PlanInput) => Action | null;
 
 /** Maps an AQI to its CPCB band; anything above the table is treated as severe. */
@@ -35,8 +36,8 @@ function bandFor(aqi: number): BandId {
 }
 
 /** Wraps an action id as a recommendation when its condition holds, else null. */
-function advise(id: ActionId, applies: boolean): Action | null {
-  return applies ? { id } : null;
+function advise(id: ActionId, isApplicable: boolean): Action | null {
+  return isApplicable ? { id } : null;
 }
 
 /** Driving alone adds the most avoidable exhaust; show the CO2 saved by switching. */
@@ -80,6 +81,9 @@ const RULES: readonly Rule[] = [
 /**
  * Runs every rule and keeps the ones that apply. Rules are independent, so adding
  * advice means adding one function to RULES, its wording to each language, and a test.
+ *
+ * @param input - What the user entered.
+ * @returns The band and the advice that applies, in display order.
  */
 export function buildPlan(input: PlanInput): Plan {
   const actions = RULES.map((rule) => rule(input)).filter(

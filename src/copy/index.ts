@@ -6,12 +6,23 @@ import { HI } from './hi';
 
 const BY_LANG: Record<Lang, Strings> = { en: EN, hi: HI };
 
-/** The full set of wording for one language. */
+/**
+ * Looks up the full set of wording for one language.
+ *
+ * @param lang - The language.
+ * @returns Every string the app shows in that language.
+ */
 export function stringsFor(lang: Lang): Strings {
   return BY_LANG[lang];
 }
 
-/** Turns the language-neutral plan into headline and step text for `input.lang`. */
+/**
+ * Turns the language-neutral plan into headline and step text.
+ *
+ * @param plan - The plan produced by the rules.
+ * @param input - The request; `input.lang` picks the language and the city and AQI fill the headline.
+ * @returns The headline and each step with its reason.
+ */
 export function describePlan(plan: Plan, input: PlanInput): PlanText {
   const strings = stringsFor(input.lang);
   const items = plan.actions.map((action) => {

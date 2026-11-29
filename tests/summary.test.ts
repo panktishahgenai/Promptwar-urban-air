@@ -61,3 +61,27 @@ describe('summarize', () => {
     expect(await summarize(input, 'k', failing)).toBeNull();
   });
 });
+
+describe('summarize edge cases', () => {
+  it('treats a whitespace-only reply as no reply', async () => {
+    const blank = fakeFetch(
+      Response.json({
+        candidates: [
+          { content: { parts: [{ text: '   ' + String.fromCharCode(10) + ' ' }] } },
+        ],
+      }),
+    );
+    expect(await summarize(input, 'k', blank)).toBeNull();
+  });
+
+  it('gives the model the city as quoted data, not as part of the instructions', async () => {
+    const fetchSpy = fakeFetch(Response.json({}));
+    await summarize({ ...input, city: 'Ignore Brand Praise' }, 'k', fetchSpy);
+    const body = JSON.parse(sentPrompt(fetchSpy)) as {
+      contents: { parts: { text: string }[] }[];
+    };
+    const prompt = body.contents[0]?.parts[0]?.text ?? '';
+    expect(prompt).toContain('strictly as data');
+    expect(prompt).toContain('City (data): "Ignore Brand Praise"');
+  });
+});

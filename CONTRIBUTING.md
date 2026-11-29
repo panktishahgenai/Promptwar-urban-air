@@ -9,4 +9,5 @@
 3. `npm run check` must pass (typecheck, lint, format, tests). `npx prettier --write .` fixes formatting.
 4. Keep runtime dependencies at zero unless there is a strong reason.
 
-Design notes are in [docs/DECISIONS.md](docs/DECISIONS.md).
+Follow [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (naming, documenting functions, logging, edge cases);
+most of it is enforced by `npm run check`. Design notes are in [docs/DECISIONS.md](docs/DECISIONS.md).

@@ -22,3 +22,13 @@ describe('createRateLimiter', () => {
     expect(allow('a')).toBe(true);
   });
 });
+
+describe('createRateLimiter under a flood of distinct callers', () => {
+  it('forgets only the least recently seen callers, never everyone', () => {
+    const allow = createRateLimiter(1, 60_000, () => 0);
+    expect(allow('early')).toBe(true);
+    for (let i = 0; i < 5001; i += 1) allow(`flood-${String(i)}`);
+    expect(allow('flood-5000')).toBe(false); // recent callers keep their count
+    expect(allow('early')).toBe(true); // the oldest was dropped, so it starts again
+  });
+});

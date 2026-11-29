@@ -9,7 +9,13 @@ function element(tag: string, text: string): HTMLElement {
   return node;
 }
 
-/** Redraws the whole result, so a language switch or new plan never leaves stale text. */
+/**
+ * Redraws the whole result, so a language switch or new plan never leaves stale text.
+ *
+ * @param root - Element to fill.
+ * @param text - Headline and steps to show.
+ * @param summary - Optional AI summary shown under the headline.
+ */
 export function renderPlan(
   root: HTMLElement,
   text: PlanText,

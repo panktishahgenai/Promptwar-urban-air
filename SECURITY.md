@@ -21,8 +21,15 @@
 - **Rate limit and cache are per instance.** On serverless hosting each warm instance counts
   separately, so this blunts bursts but is not a global quota. Use platform firewall rules
   or a shared store (for example Redis) before heavy public use.
-- **The caller is identified by `x-forwarded-for`.** That header is set by the hosting
-  platform; behind a proxy that does not set it, all callers share one bucket.
+- **The caller is identified by `x-real-ip`, else the last `x-forwarded-for` entry.** Those are
+  set by the hosting platform and cannot be forged by the client; behind a proxy that sets
+  neither, all callers share one bucket.
 - **Short free text still reaches the model.** A four-word city name could carry a short
   instruction. The prompt only asks the model to summarise the given plan, and its output is
   rendered as plain text, so the impact is limited to an odd summary.
+
+## Reporting a vulnerability
+
+Please open a private security advisory on the GitHub repository (Security tab) or contact the
+repository owner directly. Do not post exploit details in a public issue. Expect an
+acknowledgement within a few days.

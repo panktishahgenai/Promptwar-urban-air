@@ -57,7 +57,7 @@ export const EN: Strings = {
     `${city} air is ${band.toLowerCase()} (AQI ${String(aqi)}). Here is your plan for today.`,
   errors: {
     shape: 'Request must be an object.',
-    city: 'City must be 1 to 4 words, letters only.',
+    city: 'Enter a city of 1 to 4 words, using letters, spaces, hyphens or apostrophes.',
     aqi: 'AQI must be a whole number from 0 to 500.',
     commute: 'Choose a valid commute.',
   },

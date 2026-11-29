@@ -43,6 +43,7 @@ function trimmed(value: unknown): unknown {
   return typeof value === 'string' ? value.trim() : value;
 }
 
+/** The fields every plan needs, once checked. */
 interface RequiredFields {
   city: string;
   aqi: number;
@@ -61,7 +62,12 @@ function readRequired(
   return { ok: true, fields: { city, aqi, commute } };
 }
 
-/** Checks untrusted data and returns a clean PlanInput, or the id of the first problem. */
+/**
+ * Checks untrusted data (a form or API body).
+ *
+ * @param raw - Anything.
+ * @returns A clean `PlanInput`, or the id of the first problem found.
+ */
 export function validateInput(raw: unknown): ValidationResult {
   if (!isRecord(raw)) return { ok: false, error: 'shape' };
   const required = readRequired(raw);

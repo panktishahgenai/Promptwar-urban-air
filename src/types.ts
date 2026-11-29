@@ -1,9 +1,12 @@
 /** Shared shapes for the plan, its input and its output. */
 
+/** Languages the interface and AI summary are available in. */
 export type Lang = 'en' | 'hi';
 
+/** How the household usually travels on a weekday. */
 export type Commute = 'car' | 'bike' | 'transit' | 'walk';
 
+/** Everything the plan depends on, as entered by the user. */
 export interface PlanInput {
   /** Display name only; it never changes which advice is given. */
   city: string;
@@ -23,6 +26,7 @@ export interface PlanInput {
 export type BandId =
   'good' | 'satisfactory' | 'moderate' | 'poor' | 'veryPoor' | 'severe';
 
+/** Identifies one piece of advice, so its wording can be looked up per language. */
 export type ActionId =
   | 'switchCar'
   | 'mask'
@@ -77,8 +81,10 @@ export interface Strings {
   aiLanguage: string;
 }
 
+/** Which check a request failed; the message is looked up per language. */
 export type ErrorId = 'shape' | 'city' | 'aqi' | 'commute';
 
+/** Names the translated interface strings (labels, buttons, title). */
 export type UiKey =
   | 'title'
   | 'intro'

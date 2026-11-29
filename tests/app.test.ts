@@ -94,3 +94,19 @@ describe('initApp', () => {
     expect(text('form-error')).toContain('संख्या');
   });
 });
+
+describe('initApp with a blank AQI', () => {
+  beforeEach(() => {
+    document.body.innerHTML = FORM;
+  });
+
+  it.each(['', '   '])('treats %j as missing, not as AQI 0', (blank) => {
+    const fetchStub = vi.fn();
+    initApp(document, fetchStub);
+    submit('Delhi', blank);
+    expect(text('form-error')).toContain('AQI');
+    expect(text('result')).toBe('');
+    expect(text('result')).not.toContain('fine today');
+    expect(fetchStub).not.toHaveBeenCalled();
+  });
+});

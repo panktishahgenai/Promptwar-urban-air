@@ -84,9 +84,8 @@ describe('API request limits', () => {
       body: '{}',
       headers: { 'x-forwarded-for': '8.8.8.8', 'content-length': '999999' },
     });
-    const readBody = vi.spyOn(request, 'text');
     const response = await POST(request);
     expect(response.status).toBe(413);
-    expect(readBody).not.toHaveBeenCalled();
+    expect(request.bodyUsed).toBe(false);
   });
 });

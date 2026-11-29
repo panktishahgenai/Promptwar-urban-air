@@ -45,6 +45,7 @@ interface Presenter {
 /** Builds the presenter. Draws from one place so the plan and summary views cannot drift. */
 function createPresenter(els: Elements, fetchImpl: typeof fetch): Presenter {
   let shown: PlanInput | null = null;
+  /** Draws the plan for `input`, with the AI summary when there is one. */
   const draw = (input: PlanInput, summary: string | null): void => {
     renderPlan(els.resultBox, describePlan(buildPlan(input), input), summary);
   };
@@ -61,11 +62,22 @@ function createPresenter(els: Elements, fetchImpl: typeof fetch): Presenter {
   };
 }
 
+/**
+ * Turns the AQI field text into a number. A blank field becomes NaN (which validation
+ * rejects) instead of 0, because `Number('')` is 0 and would show an "all clear" plan.
+ *
+ * @param text - What the user typed.
+ * @returns The number, or NaN when the field is blank or not numeric.
+ */
+function parseAqi(text: string): number {
+  return text.trim() === '' ? Number.NaN : Number(text);
+}
+
 /** Collects the raw form values; validation decides whether they are acceptable. */
 function readForm(els: Elements): unknown {
   return {
     city: els.city.value,
-    aqi: Number(els.aqi.value),
+    aqi: parseAqi(els.aqi.value),
     commute: els.commute.value,
     hasVulnerable: els.vulnerable.checked,
     hasPurifier: els.purifier.checked,
@@ -100,7 +112,12 @@ function bindLanguage(doc: Document, els: Elements, presenter: Presenter): void 
   });
 }
 
-/** Attaches the page behaviour. Pass a fetch stub in tests. */
+/**
+ * Attaches the page behaviour: form submit, language switch, and the AI summary.
+ *
+ * @param doc - The page.
+ * @param fetchImpl - `fetch` to use; pass a stub in tests.
+ */
 export function initApp(doc: Document, fetchImpl: typeof fetch = fetch): void {
   const els = findElements(doc);
   const presenter = createPresenter(els, fetchImpl);
